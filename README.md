@@ -26,3 +26,7 @@ Excitebike is a trademark of its respective owner. This independent learning pro
 ## Arcade metadata
 
 See [docs/arcade-metadata.md](docs/arcade-metadata.md) for the game-owned manifest and screenshot provenance.
+
+## TypeScript source
+
+Run `npm ci`, `npm run typecheck`, `npm run build`, and `npm test` to change or verify the game. Commit the generated `engine.js` and `game.js` with their TypeScript sources; the static Pages entry uses the JavaScript directly.
