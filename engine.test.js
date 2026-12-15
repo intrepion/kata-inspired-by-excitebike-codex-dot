@@ -16,3 +16,48 @@ test('ramps, cooling strips and mud affect the rider on both laps',()=>{
   if(type==='mud')assert.ok(g.speed<101,`${type} lap ${lap+1}`);
  }
 });
+
+test('coasting airborne preserves altitude before a level landing; left pitches nose down',()=>{
+ const g=createGame();start(g);g.height=20;g.vy=0;
+ step(g,{left:true},.05);
+ assert.ok(g.height>19&&g.height<20);
+ assert.ok(g.pitch<0);
+ assert.equal(g.crash,0);
+ for(let i=0;i<25&&g.height>0;i++)step(g,{},.05);
+ assert.equal(g.height,0);
+ assert.equal(g.message,'NICE LANDING');
+ assert.equal(g.pitch,0);
+});
+
+test('crash recovery holds the bike still until the recovery timer expires',()=>{
+ const g=createGame();start(g);g.height=1;g.vy=-40;g.pitch=.6;
+ step(g,{right:true},.05);
+ assert.ok(g.crash>0);
+ const {x,crash}=g;
+ step(g,{gas:true,turbo:true},.05);
+ assert.equal(g.x,x);
+ assert.equal(g.speed,0);
+ assert.ok(g.crash<crash);
+ run(g,{},40);
+ assert.equal(g.crash,0);
+ step(g,{gas:true},.05);
+ assert.equal(g.speed,5);
+});
+
+test('rival overlap needs the same lane and low altitude, and far rivals wrap',()=>{
+ const g=createGame(0,true);start(g);
+ const [close,far]=g.opponents;
+ Object.assign(close,{x:99,lane:g.lane+1,speed:20});
+ Object.assign(far,{x:LENGTH+499,lane:3,speed:80});
+ g.x=100;step(g,{},.05);
+ assert.equal(g.crash,0);
+ assert.equal(far.x,503);
+ close.lane=g.lane;
+ g.height=25;step(g,{},.05);
+ assert.equal(g.crash,0,'jumping high enough clears the rival');
+ g.height=0;g.vy=0;
+ step(g,{},.05);
+ assert.equal(g.crash,1.8);
+ assert.equal(g.message,'COLLISION!');
+ assert.equal(close.x,157);
+});
